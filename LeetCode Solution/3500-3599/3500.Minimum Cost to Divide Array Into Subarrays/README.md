@@ -96,7 +96,56 @@ tags:
 ```python
 
 ```
+#JS
+```
+/**
+ * @param {number[]} nums
+ * @param {number[]} cost
+ * @param {number} k
+ * @return {number}
+ */
+var minimumCost = function(nums, cost, k) {
+    const n = nums.length;
+    const kBig = BigInt(k);
 
+    const prefNums = new Array(n);
+    const prefCost = new Array(n + 1).fill(0n);
+
+    let sumNums = 0n;
+    let sumCost = 0n;
+    for (let i = 0; i < n; i++) {
+        sumNums += BigInt(nums[i]);
+        sumCost += BigInt(cost[i]);
+        prefNums[i] = sumNums;
+        prefCost[i + 1] = sumCost;
+    }
+
+    const totalCost = prefCost[n];
+    const dp = new Array(n + 1).fill(0n);
+    const INF = 1n << 120n;
+
+    for (let i = n - 1; i >= 0; i--) {
+        let best = INF;
+        const costI = prefCost[i];
+
+        for (let r = i; r < n; r++) {
+            const costR = prefCost[r + 1];
+            const cur =
+                (prefNums[r] + kBig) * (costR - costI) +
+                dp[r + 1] +
+                kBig * (totalCost - costR);
+
+            if (cur < best) {
+                best = cur;
+            }
+        }
+
+        dp[i] = best;
+    }
+
+    return Number(dp[0]);
+};
+```
 #### Java
 
 ```java
