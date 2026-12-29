@@ -154,6 +154,48 @@ tags:
 ### 方法一
 
 <!-- tabs:start -->
+#### Javascript
+```Javascript
+var maxProfit = function(n, edges, score) {
+    // prereq[v] = bitmask of all nodes u that must appear before v
+    const prereq = new Int32Array(n);
+    for (let i = 0; i < edges.length; i++) {
+        const [u, v] = edges[i];
+        prereq[v] |= (1 << u);
+    }
+
+    const size = 1 << n;
+    const dp = new Int32Array(size).fill(-1);
+    dp[0] = 0;
+
+    // popCount[mask] = number of nodes already placed in `mask`
+    const popCount = new Int32Array(size);
+    for (let mask = 1; mask < size; mask++) {
+        popCount[mask] = popCount[mask >> 1] + (mask & 1);
+    }
+
+    for (let mask = 0; mask < size; mask++) {
+        const curProfit = dp[mask];
+        if (curProfit === -1) continue;
+
+        const pos = popCount[mask] + 1;
+
+        for (let v = 0; v < n; v++) {
+            const bit = 1 << v;
+            if ((mask & bit) === 0 && (mask & prereq[v]) === prereq[v]) {
+                const nextMask = mask | bit;
+                const candidate = curProfit + score[v] * pos;
+                if (candidate > dp[nextMask]) {
+                    dp[nextMask] = candidate;
+                }
+            }
+        }
+    }
+
+    return dp[size - 1];
+};
+```
+
 
 #### Python3
 
